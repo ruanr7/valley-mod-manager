@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Valley Mod Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">V</div>
+        <div>
+          <h1>Valley</h1>
+          <p>Mod Manager</p>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-item active" type="button" data-view="library">
+          <span aria-hidden="true">▦</span>
+          <span data-i18n="library">模组库</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="privacy-dot"></span>
+        <p data-i18n="privacy">离线扫描，不上传模组列表</p>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h2 data-i18n="installedMods">已安装模组</h2>
+          <p data-i18n="installedSubtitle">查看版本、用途与缺失依赖</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="languageButton" class="ghost-button" type="button">EN</button>
+          <button id="openFolderButton" class="ghost-button" type="button" data-i18n="openFolder">打开文件夹</button>
+          <button id="refreshButton" class="ghost-button" type="button" data-i18n="refresh">刷新</button>
+          <button id="installButton" class="primary-button" type="button">
+            <span aria-hidden="true">＋</span>
+            <span data-i18n="installZip">安装 ZIP</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="path-panel">
+        <div class="path-status">
+          <span id="pathDot" class="status-dot"></span>
+          <div>
+            <span class="path-label" data-i18n="modsFolder">Mods 文件夹</span>
+            <span id="pathText" class="path-text" data-i18n="detecting">正在自动查找…</span>
+          </div>
+        </div>
+        <button id="choosePathButton" class="text-button" type="button" data-i18n="change">更改</button>
+      </section>
+
+      <section id="dropZone" class="drop-zone" aria-label="Drop ZIP files here">
+        <div class="drop-icon" aria-hidden="true">⇩</div>
+        <div>
+          <strong data-i18n="dropTitle">把 MOD ZIP 拖到这里</strong>
+          <p data-i18n="dropSubtitle">自动识别、安装；更新前会备份旧版本</p>
+        </div>
+      </section>
+
+      <section id="setupPanel" class="setup-panel hidden">
+        <div>
+          <h3 data-i18n="notFound">没有自动找到星露谷 Mods 文件夹</h3>
+          <p data-i18n="notFoundHelp">请选择 Mods 文件夹，或在下方粘贴完整路径。</p>
+        </div>
+        <div class="manual-path-row">
+          <input id="manualPathInput" type="text" spellcheck="false" data-i18n-placeholder="pathPlaceholder" placeholder="完整 Mods 文件夹路径">
+          <button id="savePathButton" class="primary-button" type="button" data-i18n="usePath">使用此路径</button>
+        </div>
+      </section>
+
+      <section class="stats-grid" aria-label="Mod statistics">
+        <article class="stat-card">
+          <span data-i18n="total">总计</span>
+          <strong id="totalStat">—</strong>
+        </article>
+        <article class="stat-card">
+          <span data-i18n="codeMods">功能模组</span>
+          <strong id="codeStat">—</strong>
+        </article>
+        <article class="stat-card">
+          <span data-i18n="contentPacks">内容包</span>
+          <strong id="packStat">—</strong>
+        </article>
+        <article class="stat-card warning-card">
+          <span data-i18n="warnings">需要注意</span>
+          <strong id="warningStat">—</strong>
+        </article>
+      </section>
+
+      <section class="library-toolbar">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" data-i18n-placeholder="search" placeholder="搜索名称、作者或 ID">
+        </label>
+        <div class="filter-group" role="group" aria-label="Filters">
+          <button class="filter-button active" type="button" data-filter="all" data-i18n="all">全部</button>
+          <button class="filter-button" type="button" data-filter="warnings" data-i18n="hasWarnings">有警告</button>
+          <button class="filter-button" type="button" data-filter="content" data-i18n="contentPacks">内容包</button>
+        </div>
+      </section>
+
+      <section id="modList" class="mod-list" aria-live="polite"></section>
+      <section id="emptyState" class="empty-state hidden">
+        <div aria-hidden="true">✦</div>
+        <h3 data-i18n="emptyTitle">这里还没有模组</h3>
+        <p data-i18n="emptySubtitle">拖入 ZIP，或者把模组解压到 Mods 文件夹后刷新。</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
