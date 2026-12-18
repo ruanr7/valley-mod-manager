@@ -133,6 +133,14 @@ main { min-width: 0; padding: 30px 38px 52px; }
 .path-label { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .path-text { display: block; overflow: hidden; max-width: 680px; margin-top: 3px; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 
+.smapi-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 12px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,0.54); }
+.smapi-status { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.smapi-status strong { display: block; margin-top: 2px; font-size: 14px; }
+.smapi-status p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.smapi-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.smapi-panel.missing { border-color: #e3c88a; background: rgba(246,232,200,0.55); }
+.smapi-panel.broken { border-color: #d69a91; background: rgba(245,222,217,0.55); }
+
 .drop-zone {
   display: flex;
   align-items: center;
@@ -220,4 +228,5 @@ main { min-width: 0; padding: 30px 38px 52px; }
   main { padding-inline: 25px; }
   .mod-list { grid-template-columns: 1fr; }
   .topbar-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .smapi-panel { align-items: flex-start; flex-direction: column; }
 }

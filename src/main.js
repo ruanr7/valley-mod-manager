@@ -2,10 +2,15 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const {
+  detectGamePaths,
   detectModsPaths,
+  detectSmapi,
+  extractSmapiInstaller,
   installArchives,
+  inspectSmapiArchive,
   previewArchives,
   scanMods,
   uninstallMod,
@@ -31,10 +36,33 @@ function writeSettings(settings) {
   fs.writeFileSync(settingsPath(), JSON.stringify(settings, null, 2), 'utf8');
 }
 
+function cleanupOldSmapiInstallers(installersPath) {
+  if (!fs.existsSync(installersPath)) return;
+  const oldestAllowed = Date.now() - (7 * 24 * 60 * 60 * 1000);
+  for (const entry of fs.readdirSync(installersPath, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !entry.name.startsWith('installer-')) continue;
+    const entryPath = path.join(installersPath, entry.name);
+    try {
+      if (fs.statSync(entryPath).mtimeMs < oldestAllowed) {
+        fs.rmSync(entryPath, { recursive: true, force: true });
+      }
+    } catch {
+      // A stale installer can be in use; leave it for the next cleanup attempt.
+    }
+  }
+}
+
 function configuredOrDetectedPath() {
   const configured = readSettings().modsPath;
   if (configured && validateModsPath(configured).valid) return configured;
   return detectModsPaths()[0] || null;
+}
+
+function configuredOrDetectedGamePath(modsPath = null) {
+  if (modsPath) return path.dirname(modsPath);
+  const configured = readSettings().gamePath;
+  if (configured && detectSmapi(configured).reason !== 'game-not-found') return configured;
+  return detectGamePaths()[0] || null;
 }
 
 function noteKeyForMod(mod) {
@@ -96,8 +124,15 @@ app.on('window-all-closed', () => {
 ipcMain.handle('mods:initialize', async () => {
   const detectedPaths = detectModsPaths();
   const modsPath = configuredOrDetectedPath();
-  if (modsPath) writeSettings({ ...readSettings(), modsPath });
-  return { modsPath, detectedPaths, platform: process.platform };
+  const gamePath = configuredOrDetectedGamePath(modsPath);
+  if (modsPath || gamePath) writeSettings({ ...readSettings(), modsPath, gamePath });
+  return {
+    modsPath,
+    gamePath,
+    smapi: detectSmapi(gamePath),
+    detectedPaths,
+    platform: process.platform
+  };
 });
 
 ipcMain.handle('mods:choose-path', async () => {
@@ -109,14 +144,22 @@ ipcMain.handle('mods:choose-path', async () => {
 
   const validation = validateModsPath(result.filePaths[0]);
   if (!validation.valid) return { error: validation.error };
-  writeSettings({ ...readSettings(), modsPath: validation.path });
+  writeSettings({
+    ...readSettings(),
+    modsPath: validation.path,
+    gamePath: path.dirname(validation.path)
+  });
   return { path: validation.path };
 });
 
 ipcMain.handle('mods:set-path', async (_event, candidate) => {
   const validation = validateModsPath(candidate);
   if (!validation.valid) return { error: validation.error };
-  writeSettings({ ...readSettings(), modsPath: validation.path });
+  writeSettings({
+    ...readSettings(),
+    modsPath: validation.path,
+    gamePath: path.dirname(validation.path)
+  });
   return { path: validation.path };
 });
 
@@ -159,11 +202,71 @@ ipcMain.handle('mods:uninstall', async (_event, { modsPath, manifestPath }) => {
 
 ipcMain.handle('mods:select-archives', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: 'Choose Stardew Valley mod ZIP files',
+    title: 'Choose Stardew Valley mod or SMAPI ZIP files',
     properties: ['openFile', 'multiSelections'],
     filters: [{ name: 'ZIP archives', extensions: ['zip'] }]
   });
   return result.canceled ? [] : result.filePaths;
+});
+
+ipcMain.handle('smapi:status', async (_event, gamePath) => {
+  const resolved = gamePath || configuredOrDetectedGamePath(configuredOrDetectedPath());
+  return detectSmapi(resolved);
+});
+
+ipcMain.handle('smapi:classify-archives', async (_event, archivePaths) => {
+  const smapi = [];
+  const mods = [];
+  for (const archivePath of archivePaths) {
+    try {
+      const inspection = inspectSmapiArchive(archivePath);
+      if (inspection.isSmapi) smapi.push(inspection);
+      else mods.push(archivePath);
+    } catch (error) {
+      mods.push(archivePath);
+    }
+  }
+  return { smapi, mods };
+});
+
+ipcMain.handle('smapi:launch-installer', async (_event, { archivePath, gamePath }) => {
+  try {
+    const status = detectSmapi(gamePath);
+    if (status.reason === 'game-not-found') return { error: 'game-not-found' };
+
+    const installersPath = path.join(app.getPath('userData'), 'smapi-installers');
+    fs.mkdirSync(installersPath, { recursive: true });
+    cleanupOldSmapiInstallers(installersPath);
+    const destinationPath = fs.mkdtempSync(path.join(installersPath, 'installer-'));
+    const prepared = extractSmapiInstaller(archivePath, destinationPath, process.platform);
+    const args = ['--install', '--game-path', status.gamePath];
+    const child = spawn(prepared.executablePath, args, {
+      cwd: prepared.installerRoot,
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: false
+    });
+    await new Promise((resolve, reject) => {
+      child.once('spawn', resolve);
+      child.once('error', reject);
+    });
+    child.unref();
+    writeSettings({ ...readSettings(), gamePath: status.gamePath });
+    return {
+      data: {
+        launched: true,
+        version: prepared.version,
+        gamePath: status.gamePath
+      }
+    };
+  } catch (error) {
+    return { error: error.message };
+  }
+});
+
+ipcMain.handle('smapi:open-download', async () => {
+  await shell.openExternal('https://smapi.io/');
+  return { ok: true };
 });
 
 ipcMain.handle('mods:preview-install', async (_event, { modsPath, archivePaths }) => {

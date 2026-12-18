@@ -5,7 +5,7 @@ const translations = {
     library: '模组库', privacy: '离线扫描，不上传模组列表', installedMods: '已安装模组',
     installedSubtitle: '查看版本、用途与缺失依赖', openFolder: '打开文件夹', refresh: '刷新',
     installZip: '安装 ZIP', modsFolder: 'Mods 文件夹', detecting: '正在自动查找…', change: '更改',
-    dropTitle: '把 MOD ZIP 拖到这里', dropSubtitle: '自动识别、安装；更新前会备份旧版本',
+    dropTitle: '把 MOD 或 SMAPI ZIP 拖到这里', dropSubtitle: '自动识别类型并安装；Mod 更新前会备份旧版本',
     notFound: '没有自动找到星露谷 Mods 文件夹', notFoundHelp: '请选择 Mods 文件夹，或在下方粘贴完整路径。',
     pathPlaceholder: '完整 Mods 文件夹路径', usePath: '使用此路径', total: '总计', codeMods: '功能模组',
     contentPacks: '内容包', warnings: '需要注意', search: '搜索名称、作者或 ID', all: '全部',
@@ -23,13 +23,24 @@ const translations = {
     installPreview: '安装前检查：\n\n{items}\n\n确定执行这些变更吗？',
     sameVersionPrompt: '以下 Mod 已安装相同版本，默认应跳过：\n\n{items}\n\n选择“确定”将强制重装；选择“取消”将跳过。',
     blockedInstall: '以下文件存在冲突或无法读取，已阻止安装：\n\n{items}',
-    nothingToInstall: '没有需要安装的变更。'
+    nothingToInstall: '没有需要安装的变更。', checkingSmapi: '正在检测 SMAPI…',
+    smapiHelp: 'SMAPI 是运行星露谷功能模组所需的加载器。', recheck: '重新检测',
+    downloadSmapi: '下载官方 SMAPI', installSmapiZip: '安装 SMAPI ZIP',
+    smapiInstalled: '已安装 SMAPI {version}', smapiInstalledUnknown: '已安装 SMAPI',
+    smapiMissing: '未检测到 SMAPI', smapiBroken: 'SMAPI 安装可能不完整',
+    smapiMissingHelp: '请从 smapi.io 下载官方安装包，再把 ZIP 拖进这里。',
+    smapiBrokenHelp: '检测到部分 SMAPI 文件，建议用最新官方安装包重新安装。',
+    gameMissingHelp: '未找到星露谷游戏目录；请先选择 Mods 文件夹或确认游戏已安装。',
+    smapiConfirm: '检测到官方结构的 SMAPI {version} 安装包。\n\n管理器将解压并启动它自带的安装程序，目标游戏目录：\n{gamePath}\n\n请仅在 ZIP 来自 smapi.io、Nexus、CurseForge 或 SMAPI 官方 GitHub 时继续。',
+    smapiLaunched: 'SMAPI 安装程序已启动；完成后请点击“重新检测”。',
+    smapiNeedsGame: '已识别 SMAPI 安装包，但尚未找到星露谷游戏目录。',
+    smapiPlatformUnsupported: '这个 SMAPI 安装包不支持当前系统。'
   },
   en: {
     library: 'Library', privacy: 'Scans offline; your mod list stays local', installedMods: 'Installed mods',
     installedSubtitle: 'Review versions, purpose, and missing dependencies', openFolder: 'Open folder', refresh: 'Refresh',
     installZip: 'Install ZIP', modsFolder: 'Mods folder', detecting: 'Detecting automatically…', change: 'Change',
-    dropTitle: 'Drop mod ZIP files here', dropSubtitle: 'Detects and installs them, with a backup before updates',
+    dropTitle: 'Drop mod or SMAPI ZIP files here', dropSubtitle: 'Detects the type and installs it; mod updates are backed up first',
     notFound: 'Stardew Valley Mods folder was not found', notFoundHelp: 'Choose the Mods folder or paste its full path below.',
     pathPlaceholder: 'Full path to the Mods folder', usePath: 'Use this path', total: 'Total', codeMods: 'Code mods',
     contentPacks: 'Content packs', warnings: 'Needs attention', search: 'Search name, author, or ID', all: 'All',
@@ -47,13 +58,27 @@ const translations = {
     installPreview: 'Pre-install check:\n\n{items}\n\nApply these changes?',
     sameVersionPrompt: 'These mods already have the same version and should be skipped by default:\n\n{items}\n\nChoose OK to force reinstall, or Cancel to skip.',
     blockedInstall: 'These files conflict or could not be read, so installation was blocked:\n\n{items}',
-    nothingToInstall: 'There are no changes to install.'
+    nothingToInstall: 'There are no changes to install.', checkingSmapi: 'Checking SMAPI…',
+    smapiHelp: 'SMAPI is the mod loader required by Stardew Valley code mods.', recheck: 'Recheck',
+    downloadSmapi: 'Download official SMAPI', installSmapiZip: 'Install SMAPI ZIP',
+    smapiInstalled: 'SMAPI {version} installed', smapiInstalledUnknown: 'SMAPI installed',
+    smapiMissing: 'SMAPI not detected', smapiBroken: 'SMAPI installation may be incomplete',
+    smapiMissingHelp: 'Download the official installer from smapi.io, then drop its ZIP here.',
+    smapiBrokenHelp: 'Some SMAPI files were found. Reinstall using the latest official installer.',
+    gameMissingHelp: 'Stardew Valley was not found. Choose the Mods folder or verify the game installation.',
+    smapiConfirm: 'An SMAPI {version} package with the official installer structure was detected.\n\nThe manager will extract and launch its bundled installer for:\n{gamePath}\n\nContinue only if the ZIP came from smapi.io, Nexus, CurseForge, or the official SMAPI GitHub.',
+    smapiLaunched: 'The SMAPI installer was launched. Click “Recheck” after it finishes.',
+    smapiNeedsGame: 'The SMAPI package was recognized, but Stardew Valley was not found.',
+    smapiPlatformUnsupported: 'This SMAPI package does not support the current platform.'
   }
 };
 
 const state = {
   locale: localStorage.getItem('locale') === 'en' ? 'en' : 'zh',
   modsPath: null,
+  gamePath: null,
+  smapi: null,
+  platform: null,
   mods: [],
   stats: null,
   filter: 'all',
@@ -67,7 +92,9 @@ const elements = {
   dropZone: document.querySelector('#dropZone'), toast: document.querySelector('#toast'),
   totalStat: document.querySelector('#totalStat'), codeStat: document.querySelector('#codeStat'),
   packStat: document.querySelector('#packStat'), warningStat: document.querySelector('#warningStat'),
-  searchInput: document.querySelector('#searchInput'), languageButton: document.querySelector('#languageButton')
+  searchInput: document.querySelector('#searchInput'), languageButton: document.querySelector('#languageButton'),
+  smapiPanel: document.querySelector('.smapi-panel'), smapiDot: document.querySelector('#smapiDot'),
+  smapiStatusText: document.querySelector('#smapiStatusText'), smapiStatusHelp: document.querySelector('#smapiStatusHelp')
 };
 
 function t(key) { return translations[state.locale][key] || key; }
@@ -99,10 +126,53 @@ function setPath(modsPath) {
   elements.pathText.textContent = modsPath || t('detecting');
   elements.pathDot.classList.toggle('ready', Boolean(modsPath));
   elements.setupPanel.classList.toggle('hidden', Boolean(modsPath));
-  elements.dropZone.classList.toggle('disabled', !modsPath);
+  elements.dropZone.classList.toggle('disabled', !modsPath && !state.gamePath);
   document.querySelector('#openFolderButton').disabled = !modsPath;
   document.querySelector('#refreshButton').disabled = !modsPath;
   document.querySelector('#installButton').disabled = !modsPath;
+}
+
+function renderSmapi() {
+  const status = state.smapi;
+  elements.smapiPanel.classList.remove('missing', 'broken');
+  elements.smapiDot.classList.toggle('ready', Boolean(status?.installed));
+  if (!status || status.reason === 'game-not-found') {
+    elements.smapiPanel.classList.add('missing');
+    elements.smapiStatusText.textContent = t('smapiMissing');
+    elements.smapiStatusHelp.textContent = t('gameMissingHelp');
+    return;
+  }
+  if (status.installed) {
+    elements.smapiStatusText.textContent = status.version
+      ? t('smapiInstalled').replace('{version}', status.version)
+      : t('smapiInstalledUnknown');
+    elements.smapiStatusHelp.textContent = t('smapiHelp');
+    return;
+  }
+  if (status.broken) {
+    elements.smapiPanel.classList.add('broken');
+    elements.smapiStatusText.textContent = t('smapiBroken');
+    elements.smapiStatusHelp.textContent = t('smapiBrokenHelp');
+    return;
+  }
+  elements.smapiPanel.classList.add('missing');
+  elements.smapiStatusText.textContent = t('smapiMissing');
+  elements.smapiStatusHelp.textContent = t('smapiMissingHelp');
+}
+
+async function refreshSmapi() {
+  state.smapi = await window.valleyMods.smapiStatus(state.gamePath);
+  if (state.smapi.gamePath) state.gamePath = state.smapi.gamePath;
+  renderSmapi();
+  elements.dropZone.classList.toggle('disabled', !state.modsPath && !state.gamePath);
+
+  if (state.smapi.installed && !state.modsPath && state.smapi.modsPath) {
+    const result = await window.valleyMods.setPath(state.smapi.modsPath);
+    if (!result.error) {
+      setPath(result.path);
+      await refresh();
+    }
+  }
 }
 
 function renderStats() {
@@ -193,10 +263,11 @@ async function choosePath() {
   if (!result) return;
   if (result.error) return showToast(t('pathError'), 'error');
   setPath(result.path);
+  await refreshSmapi();
   await refresh();
 }
 
-async function installFiles(paths) {
+async function installModFiles(paths) {
   if (!state.modsPath) return showToast(t('selectPathFirst'), 'error');
   const zips = paths.filter(filePath => filePath.toLowerCase().endsWith('.zip'));
   if (!zips.length) return showToast(t('noZip'), 'error');
@@ -253,14 +324,43 @@ async function installFiles(paths) {
   showToast(`${t('installDone')}: ${installed} ${t('installedFolders')}${skipped ? ` · ${skipped} ${t('skipped')}` : ''}`);
 }
 
+async function launchSmapiInstaller(installer) {
+  if (!state.gamePath) return showToast(t('smapiNeedsGame'), 'error');
+  if (!installer.platforms.includes(state.platform)) {
+    return showToast(t('smapiPlatformUnsupported'), 'error');
+  }
+
+  const version = installer.version || '?';
+  const message = t('smapiConfirm')
+    .replace('{version}', version)
+    .replace('{gamePath}', state.gamePath);
+  if (!window.confirm(message)) return;
+
+  const response = await window.valleyMods.launchSmapiInstaller(installer.path, state.gamePath);
+  if (response.error) return showToast(`${t('actionFailed')}: ${response.error}`, 'error');
+  showToast(t('smapiLaunched'));
+}
+
+async function handleArchiveFiles(paths) {
+  const zips = paths.filter(filePath => filePath.toLowerCase().endsWith('.zip'));
+  if (!zips.length) return showToast(t('noZip'), 'error');
+  const classification = await window.valleyMods.classifyArchives(zips);
+  for (const installer of classification.smapi) await launchSmapiInstaller(installer);
+  if (classification.mods.length) await installModFiles(classification.mods);
+}
+
 document.querySelector('#choosePathButton').addEventListener('click', choosePath);
-document.querySelector('#installButton').addEventListener('click', async () => installFiles(await window.valleyMods.selectArchives()));
+document.querySelector('#installButton').addEventListener('click', async () => handleArchiveFiles(await window.valleyMods.selectArchives()));
+document.querySelector('#installSmapiButton').addEventListener('click', async () => handleArchiveFiles(await window.valleyMods.selectArchives()));
+document.querySelector('#downloadSmapiButton').addEventListener('click', () => window.valleyMods.openSmapiDownload());
+document.querySelector('#refreshSmapiButton').addEventListener('click', refreshSmapi);
 document.querySelector('#refreshButton').addEventListener('click', () => refresh(true));
 document.querySelector('#openFolderButton').addEventListener('click', () => window.valleyMods.openFolder(state.modsPath));
 document.querySelector('#savePathButton').addEventListener('click', async () => {
   const result = await window.valleyMods.setPath(elements.manualPathInput.value);
   if (result.error) return showToast(t('pathError'), 'error');
   setPath(result.path);
+  await refreshSmapi();
   await refresh();
 });
 
@@ -325,6 +425,7 @@ elements.languageButton.addEventListener('click', async () => {
   state.locale = state.locale === 'zh' ? 'en' : 'zh';
   localStorage.setItem('locale', state.locale);
   applyTranslations();
+  renderSmapi();
   if (state.modsPath) await refresh();
 });
 
@@ -344,7 +445,7 @@ window.addEventListener('drop', event => {
   const paths = [...event.dataTransfer.files]
     .map(file => window.valleyMods.getPathForFile(file))
     .filter(Boolean);
-  installFiles(paths);
+  handleArchiveFiles(paths);
 });
 
 (async function initialize() {
@@ -352,6 +453,10 @@ window.addEventListener('drop', event => {
   setPath(null);
   renderStats();
   const initial = await window.valleyMods.initialize();
+  state.gamePath = initial.gamePath;
+  state.smapi = initial.smapi;
+  state.platform = initial.platform;
   setPath(initial.modsPath);
+  renderSmapi();
   if (initial.modsPath) await refresh();
 })();

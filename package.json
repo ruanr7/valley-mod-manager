@@ -1,6 +1,6 @@
 {
   "name": "valley-mod-manager",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "A safe, cross-platform mod manager for Stardew Valley.",
   "main": "src/main.js",
   "author": "Valley Mod Manager contributors",

@@ -149,6 +149,30 @@ function detectModsPaths(platform = process.platform) {
   });
 }
 
+function getCandidateGamePaths(platform = process.platform) {
+  return unique(getCandidateModsPaths(platform).map(modsPath => path.dirname(modsPath)));
+}
+
+function looksLikeGamePath(gamePath) {
+  if (!gamePath) return false;
+  try {
+    if (!fs.statSync(gamePath).isDirectory()) return false;
+  } catch {
+    return false;
+  }
+
+  return [
+    'StardewValley',
+    'Stardew Valley',
+    'Stardew Valley.exe',
+    'Stardew Valley.dll'
+  ].some(fileName => fs.existsSync(path.join(gamePath, fileName)));
+}
+
+function detectGamePaths(platform = process.platform) {
+  return getCandidateGamePaths(platform).filter(looksLikeGamePath);
+}
+
 function validateModsPath(modsPath) {
   const resolved = normalizePath(modsPath);
   if (!resolved) return { valid: false, error: 'empty-path' };
@@ -214,13 +238,15 @@ function parseManifest(manifestPath) {
   const manifest = parseCompatibleJson(raw, manifestPath);
   const dependencies = Array.isArray(manifest.Dependencies)
     ? manifest.Dependencies.map(dep => ({
-        id: dep.UniqueID || '',
+        id: dep.UniqueID || dep.UniqueId || '',
         minimumVersion: dep.MinimumVersion || '',
         required: dep.IsRequired !== false
       })).filter(dep => dep.id)
     : [];
 
-  const contentPackFor = manifest.ContentPackFor?.UniqueID || '';
+  const contentPackFor = manifest.ContentPackFor?.UniqueID
+    || manifest.ContentPackFor?.UniqueId
+    || '';
   if (contentPackFor && !dependencies.some(dep => dep.id === contentPackFor)) {
     dependencies.unshift({
       id: contentPackFor,
@@ -234,7 +260,7 @@ function parseManifest(manifestPath) {
     version: manifest.Version || '',
     author: manifest.Author || '',
     description: manifest.Description || '',
-    uniqueId: manifest.UniqueID || '',
+    uniqueId: manifest.UniqueID || manifest.UniqueId || '',
     minimumApiVersion: manifest.MinimumApiVersion || '',
     minimumGameVersion: manifest.MinimumGameVersion || '',
     contentPackFor,
@@ -242,6 +268,54 @@ function parseManifest(manifestPath) {
     updateKeys: Array.isArray(manifest.UpdateKeys) ? manifest.UpdateKeys : [],
     dependencies,
     manifestPath
+  };
+}
+
+function detectSmapi(gamePath) {
+  const resolved = normalizePath(gamePath);
+  if (!resolved || !looksLikeGamePath(resolved)) {
+    return {
+      installed: false,
+      broken: false,
+      version: '',
+      gamePath: resolved,
+      modsPath: resolved ? path.join(resolved, 'Mods') : null,
+      reason: 'game-not-found'
+    };
+  }
+
+  const launcherCandidates = [
+    path.join(resolved, 'StardewModdingAPI'),
+    path.join(resolved, 'StardewModdingAPI.exe'),
+    path.join(resolved, 'StardewModdingAPI.dll')
+  ];
+  const hasLauncher = launcherCandidates.some(candidate => fs.existsSync(candidate));
+  const hasInternalFiles = fs.existsSync(path.join(resolved, 'smapi-internal'));
+  const modsPath = path.join(resolved, 'Mods');
+  let version = '';
+
+  if (fs.existsSync(modsPath)) {
+    for (const manifestPath of walkForManifests(modsPath)) {
+      try {
+        const manifest = parseManifest(manifestPath);
+        if (['SMAPI.ConsoleCommands', 'SMAPI.SaveBackup'].includes(manifest.uniqueId)) {
+          version = manifest.version || version;
+        }
+      } catch {
+        // A broken third-party manifest must not hide the SMAPI status.
+      }
+    }
+  }
+
+  const installed = hasLauncher && hasInternalFiles;
+  return {
+    installed,
+    broken: hasLauncher !== hasInternalFiles,
+    version,
+    gamePath: resolved,
+    modsPath,
+    launcherPath: launcherCandidates.find(candidate => fs.existsSync(candidate)) || null,
+    reason: installed ? '' : hasLauncher || hasInternalFiles ? 'partial-install' : 'not-installed'
   };
 }
 
@@ -340,6 +414,99 @@ function safeZipEntry(entryName) {
   return !normalized.split('/').some(part => part === '..');
 }
 
+function inspectSmapiArchive(archivePath) {
+  const base = {
+    path: archivePath,
+    file: path.basename(archivePath),
+    isSmapi: false,
+    version: '',
+    platforms: []
+  };
+  if (path.extname(archivePath).toLowerCase() !== '.zip') return base;
+
+  const zip = new AdmZip(archivePath);
+  const entries = zip.getEntries();
+  if (!entries.length || entries.some(entry => !safeZipEntry(entry.entryName))) {
+    throw new Error('unsafe-or-empty-archive');
+  }
+
+  const normalizedEntries = entries.map(entry => entry.entryName.replace(/\\/g, '/'));
+  const scriptNames = {
+    darwin: 'install on macos.command',
+    win32: 'install on windows.bat',
+    linux: 'install on linux.sh'
+  };
+  const executableNames = {
+    darwin: /(^|\/)internal\/macos\/smapi\.installer$/i,
+    win32: /(^|\/)internal\/windows\/smapi\.installer\.exe$/i,
+    linux: /(^|\/)internal\/linux\/smapi\.installer$/i
+  };
+  const scriptEntries = {};
+  const executableEntries = {};
+  for (const [platform, scriptName] of Object.entries(scriptNames)) {
+    scriptEntries[platform] = normalizedEntries.find(entryName =>
+      path.posix.basename(entryName).toLowerCase() === scriptName
+    ) || '';
+    executableEntries[platform] = normalizedEntries.find(entryName =>
+      executableNames[platform].test(entryName)
+    ) || '';
+  }
+
+  const platforms = Object.entries(scriptEntries)
+    .filter(([platform, entryName]) => entryName && executableEntries[platform])
+    .map(([platform]) => platform);
+  if (!platforms.length) return base;
+
+  const versionSource = `${base.file} ${normalizedEntries.slice(0, 20).join(' ')}`;
+  const versionMatch = versionSource.match(/SMAPI[-\s]+(\d+(?:\.\d+){1,3})/i);
+  return {
+    ...base,
+    isSmapi: true,
+    version: versionMatch?.[1] || '',
+    platforms,
+    scriptEntries,
+    executableEntries
+  };
+}
+
+function extractSmapiInstaller(archivePath, destinationPath, platform = process.platform) {
+  const inspection = inspectSmapiArchive(archivePath);
+  if (!inspection.isSmapi) throw new Error('not-smapi-installer');
+  const scriptEntry = inspection.scriptEntries[platform];
+  const executableEntry = inspection.executableEntries[platform];
+  if (!scriptEntry || !executableEntry) {
+    throw new Error(`smapi-installer-does-not-support-${platform}`);
+  }
+
+  fs.mkdirSync(destinationPath, { recursive: true });
+  const zip = new AdmZip(archivePath);
+  zip.extractAllTo(destinationPath, true, false);
+  const scriptPath = path.join(destinationPath, ...scriptEntry.split('/'));
+  const executablePath = path.join(destinationPath, ...executableEntry.split('/'));
+  if (!fs.existsSync(scriptPath) || !fs.existsSync(executablePath)) {
+    throw new Error('smapi-installer-files-missing');
+  }
+  if (platform !== 'win32') {
+    fs.chmodSync(scriptPath, 0o755);
+    fs.chmodSync(executablePath, 0o755);
+  }
+  if (platform === 'darwin') {
+    try {
+      execFileSync('xattr', ['-r', '-d', 'com.apple.quarantine', path.dirname(scriptPath)], {
+        stdio: 'ignore'
+      });
+    } catch {
+      // The attribute is normally absent for files extracted by the app.
+    }
+  }
+  return {
+    ...inspection,
+    scriptPath,
+    executablePath,
+    installerRoot: path.dirname(scriptPath)
+  };
+}
+
 function sanitizeFolderName(name) {
   const sanitized = String(name || 'Installed Mod')
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, '-')
@@ -419,7 +586,7 @@ function readArchiveManifests(archivePath) {
       const manifest = parseCompatibleJson(raw, entry.entryName);
       return {
         name: manifest.Name || path.posix.basename(path.posix.dirname(entry.entryName)),
-        uniqueId: manifest.UniqueID || '',
+        uniqueId: manifest.UniqueID || manifest.UniqueId || '',
         version: manifest.Version || '',
         entryName: entry.entryName
       };
@@ -656,10 +823,15 @@ function uninstallMod(modsPath, manifestPath) {
 
 module.exports = {
   BACKUP_FOLDER,
+  detectGamePaths,
   detectModsPaths,
+  detectSmapi,
+  extractSmapiInstaller,
+  getCandidateGamePaths,
   getCandidateModsPaths,
   inferDescription,
   installArchives,
+  inspectSmapiArchive,
   makeTreeRemovable,
   parseManifest,
   parseCompatibleJson,

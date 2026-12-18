@@ -13,5 +13,9 @@ contextBridge.exposeInMainWorld('valleyMods', {
   previewInstall: (modsPath, archivePaths) => ipcRenderer.invoke('mods:preview-install', { modsPath, archivePaths }),
   install: (modsPath, archivePaths) => ipcRenderer.invoke('mods:install', { modsPath, archivePaths }),
   openFolder: modsPath => ipcRenderer.invoke('mods:open-folder', modsPath),
-  getPathForFile: file => webUtils.getPathForFile(file)
+  getPathForFile: file => webUtils.getPathForFile(file),
+  smapiStatus: gamePath => ipcRenderer.invoke('smapi:status', gamePath),
+  classifyArchives: archivePaths => ipcRenderer.invoke('smapi:classify-archives', archivePaths),
+  launchSmapiInstaller: (archivePath, gamePath) => ipcRenderer.invoke('smapi:launch-installer', { archivePath, gamePath }),
+  openSmapiDownload: () => ipcRenderer.invoke('smapi:open-download')
 });

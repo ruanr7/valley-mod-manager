@@ -7,6 +7,8 @@ A small, privacy-friendly desktop mod manager for Stardew Valley. One codebase s
 ## Current features / 当前功能
 
 - Auto-detects common Steam and GOG `Mods` folders on macOS and Windows.
+- Detects whether SMAPI is installed (including its local version and incomplete installations).
+- Recognizes an official-structure SMAPI installer ZIP and launches its bundled installer for the detected game folder on macOS or Windows.
 - Allows selecting or pasting a custom `Mods` folder.
 - Recursively reads every SMAPI `manifest.json`.
 - Shows mod name, author, version, unique ID, purpose, and required dependencies.
@@ -32,6 +34,12 @@ npm install
 npm test
 npm start
 ```
+
+## SMAPI / SMAPI 安装
+
+Download the official SMAPI installer ZIP from [smapi.io](https://smapi.io/), then drag the unopened ZIP into the app or choose **Install SMAPI ZIP**. The app validates the installer structure, asks for confirmation, extracts it locally, and launches SMAPI's own installer with the detected Stardew Valley game path. Running a newer official installer also updates an existing SMAPI installation.
+
+请从 [smapi.io](https://smapi.io/) 下载官方 SMAPI 安装包 ZIP，不要手动解压，直接拖入应用或点击“安装 SMAPI ZIP”。应用会验证安装包结构、显示确认提示，然后针对已检测到的游戏目录启动 SMAPI 自带的官方安装器。拖入新版官方安装包也可用于更新 SMAPI。
 
 ## Build packages / 构建安装包
 
@@ -68,7 +76,7 @@ Backups are intentionally excluded from the installed-mod scan.
 - No telemetry.
 - No remote scripts or web content in the app.
 - Electron context isolation and renderer sandbox are enabled.
-- Only a user-selected Mods folder is modified.
+- Mod operations only modify the selected Mods folder; SMAPI installation is delegated to the official installer after explicit confirmation.
 - Existing target folders are backed up before replacement.
 
 ## License

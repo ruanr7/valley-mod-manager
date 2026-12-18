@@ -59,11 +59,27 @@
         <button id="choosePathButton" class="text-button" type="button" data-i18n="change">更改</button>
       </section>
 
+      <section class="smapi-panel">
+        <div class="smapi-status">
+          <span id="smapiDot" class="status-dot"></span>
+          <div>
+            <span class="path-label">SMAPI</span>
+            <strong id="smapiStatusText" data-i18n="checkingSmapi">正在检测 SMAPI…</strong>
+            <p id="smapiStatusHelp" data-i18n="smapiHelp">SMAPI 是运行星露谷功能模组所需的加载器。</p>
+          </div>
+        </div>
+        <div class="smapi-actions">
+          <button id="refreshSmapiButton" class="ghost-button" type="button" data-i18n="recheck">重新检测</button>
+          <button id="downloadSmapiButton" class="ghost-button" type="button" data-i18n="downloadSmapi">下载官方 SMAPI</button>
+          <button id="installSmapiButton" class="primary-button" type="button" data-i18n="installSmapiZip">安装 SMAPI ZIP</button>
+        </div>
+      </section>
+
       <section id="dropZone" class="drop-zone" aria-label="Drop ZIP files here">
         <div class="drop-icon" aria-hidden="true">⇩</div>
         <div>
-          <strong data-i18n="dropTitle">把 MOD ZIP 拖到这里</strong>
-          <p data-i18n="dropSubtitle">自动识别、安装；更新前会备份旧版本</p>
+          <strong data-i18n="dropTitle">把 MOD 或 SMAPI ZIP 拖到这里</strong>
+          <p data-i18n="dropSubtitle">自动识别类型并安装；Mod 更新前会备份旧版本</p>
         </div>
       </section>
 

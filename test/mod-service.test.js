@@ -8,7 +8,10 @@ const test = require('node:test');
 const AdmZip = require('adm-zip');
 const {
   BACKUP_FOLDER,
+  detectSmapi,
+  extractSmapiInstaller,
   installArchives,
+  inspectSmapiArchive,
   parseCompatibleJson,
   previewArchives,
   safeZipEntry,
@@ -198,4 +201,43 @@ test('permanently uninstalls an entire read-only bundle', t => {
     result.affectedMods.map(mod => mod.uniqueId).sort(),
     ['Example.Selected', 'Example.Sibling']
   );
+});
+
+test('detects an installed SMAPI version from its launcher and bundled mods', t => {
+  const gamePath = tempDirectory(t);
+  fs.writeFileSync(path.join(gamePath, 'Stardew Valley'), '', 'utf8');
+  fs.writeFileSync(path.join(gamePath, 'StardewModdingAPI'), '', 'utf8');
+  fs.mkdirSync(path.join(gamePath, 'smapi-internal'));
+  writeManifest(path.join(gamePath, 'Mods', 'ConsoleCommands'), {
+    Name: 'Console Commands', Author: 'SMAPI', Version: '4.5.2',
+    UniqueID: 'SMAPI.ConsoleCommands', EntryDll: 'ConsoleCommands.dll'
+  });
+
+  const status = detectSmapi(gamePath);
+  assert.equal(status.installed, true);
+  assert.equal(status.broken, false);
+  assert.equal(status.version, '4.5.2');
+  assert.equal(status.modsPath, path.join(gamePath, 'Mods'));
+});
+
+test('recognizes and safely extracts an official-structure SMAPI installer ZIP', t => {
+  const root = tempDirectory(t);
+  const archivePath = path.join(root, 'SMAPI-4.5.2-installer.zip');
+  const destinationPath = path.join(root, 'extracted');
+  const zip = new AdmZip();
+  zip.addFile('SMAPI 4.5.2 installer/install on macOS.command', Buffer.from('#!/bin/sh\n'));
+  zip.addFile('SMAPI 4.5.2 installer/install on Windows.bat', Buffer.from('@echo off\r\n'));
+  zip.addFile('SMAPI 4.5.2 installer/internal/macOS/SMAPI.Installer', Buffer.from('installer'));
+  zip.addFile('SMAPI 4.5.2 installer/internal/windows/SMAPI.Installer.exe', Buffer.from('installer'));
+  zip.writeZip(archivePath);
+
+  const inspection = inspectSmapiArchive(archivePath);
+  assert.equal(inspection.isSmapi, true);
+  assert.equal(inspection.version, '4.5.2');
+  assert.deepEqual(inspection.platforms.sort(), ['darwin', 'win32']);
+
+  const extracted = extractSmapiInstaller(archivePath, destinationPath, 'darwin');
+  assert.equal(fs.existsSync(extracted.scriptPath), true);
+  assert.equal(fs.existsSync(extracted.executablePath), true);
+  assert.equal(path.basename(extracted.scriptPath), 'install on macOS.command');
 });
