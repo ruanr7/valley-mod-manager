@@ -9,8 +9,8 @@
     "start": "electron .",
     "test": "node --test",
     "pack": "electron-builder --dir",
-    "dist:mac": "electron-builder --mac zip",
-    "dist:win": "electron-builder --win nsis portable --x64"
+    "dist:mac": "electron-builder --mac zip --publish never",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",
