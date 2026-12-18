@@ -8,9 +8,9 @@ A small, privacy-friendly desktop mod manager for Stardew Valley. One codebase s
 
 **普通用户不需要下载源代码。** 请从 [Releases 发布页](https://github.com/ruanr7/valley-mod-manager/releases/tag/v0.5.0-beta) 下载对应系统的安装包：
 
-- [macOS Apple 芯片（M1/M2/M3/M4）ZIP](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-0.5.0-macOS-Apple-Silicon.zip)
-- [Windows x64 安装版](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-Setup-0.5.0-Windows-x64.exe)
-- [Windows x64 便携版](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-Portable-0.5.0-Windows-x64.exe)
+- [macOS Apple 芯片（M1/M2/M3/M4）ZIP](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-0.5.0-macOS-Apple-Silicon.zip) — 解压后打开应用
+- [Windows x64 安装版](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-Setup-0.5.0-Windows-x64.exe) — **推荐普通用户**；有安装向导、快捷方式和系统卸载入口
+- [Windows x64 便携版](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-Portable-0.5.0-Windows-x64.exe) — 免安装，下载后直接运行，适合临时使用或放在 U 盘
 - [查看 v0.5.0 Beta 的所有附件与校验码](https://github.com/ruanr7/valley-mod-manager/releases/tag/v0.5.0-beta)
 
 Unsigned beta builds may trigger a macOS or Windows security warning. 当前是未付费签名的测试版，系统可能显示安全提示。
