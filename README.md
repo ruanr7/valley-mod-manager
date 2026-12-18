@@ -4,6 +4,17 @@ A small, privacy-friendly desktop mod manager for Stardew Valley. One codebase s
 
 一个面向普通玩家的跨平台星露谷模组管理器。所有扫描均在本地完成，不上传用户的模组列表。
 
+## 直接下载 / Download
+
+**普通用户不需要下载源代码。** 请从 [Releases 发布页](https://github.com/ruanr7/valley-mod-manager/releases/tag/v0.5.0-beta) 下载对应系统的安装包：
+
+- [macOS Apple 芯片（M1/M2/M3/M4）ZIP](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-0.5.0-macOS-Apple-Silicon.zip)
+- [Windows x64 安装版](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-Setup-0.5.0-Windows-x64.exe)
+- [Windows x64 便携版](https://github.com/ruanr7/valley-mod-manager/releases/download/v0.5.0-beta/Valley-Mod-Manager-Portable-0.5.0-Windows-x64.exe)
+- [查看 v0.5.0 Beta 的所有附件与校验码](https://github.com/ruanr7/valley-mod-manager/releases/tag/v0.5.0-beta)
+
+Unsigned beta builds may trigger a macOS or Windows security warning. 当前是未付费签名的测试版，系统可能显示安全提示。
+
 ## Current features / 当前功能
 
 - Auto-detects common Steam and GOG `Mods` folders on macOS and Windows.
